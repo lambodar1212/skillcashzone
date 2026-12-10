@@ -1,161 +1,1088 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>Lambix Video</title>
 
-  <meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f0f0f;color:#fff;font-family:Arial,sans-serif}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
 
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1.0">
+/* HEADER */
+.topbar{
+ position:sticky;top:0;z-index:100;height:65px;padding:0 20px;
+ background:#111;border-bottom:1px solid #292929;
+ display:flex;align-items:center;justify-content:space-between;gap:20px
+}
+.brand{display:flex;align-items:center;gap:9px;cursor:pointer;flex-shrink:0}
+.brand-icon,.footer-brand-icon{
+ width:36px;height:36px;border-radius:11px;
+ background:linear-gradient(135deg,#00c6ff,#0072ff);
+ display:grid;place-items:center;font-size:23px;font-weight:900
+}
+.brand-name{font-size:21px;font-weight:800}
+.brand-name span,.footer-brand-logo span{color:#00bfff;margin-left:3px}
 
-  <title>Lambix Video - Watch Videos</title>
+.search-box{
+ display:flex;align-items:center;width:min(550px,65%);
+ height:42px;border:1px solid #393939;background:#1b1b1b;
+ border-radius:25px;overflow:hidden
+}
+.search-box input{
+ flex:1;min-width:0;height:100%;padding:0 17px;
+ border:0;outline:0;background:transparent;color:white;font-size:14px
+}
+.search-btn,.clear-search{
+ height:100%;border:0;background:#292929;color:white;
+ display:grid;place-items:center
+}
+.search-btn{width:48px}
+.clear-search{width:32px;font-size:18px;display:none}
+.search-btn svg,.mobile-search svg{
+ width:22px;height:22px;fill:none;stroke:white;
+ stroke-width:2;stroke-linecap:round
+}
+.mobile-search{
+ display:none;width:42px;height:42px;border:0;
+ border-radius:50%;background:transparent
+}
 
-  <meta name="description"
-    content="Watch, explore and enjoy videos on Lambix Video.">
+/* NAV */
+nav{display:flex;gap:10px;padding:12px 15px;overflow-x:auto}
+nav button{
+ border:0;background:#272727;color:white;padding:9px 16px;
+ border-radius:20px;white-space:nowrap
+}
+nav button.active{background:white;color:#111}
 
-  <meta name="theme-color" content="#0f0f0f">
+/* MAIN */
+main{padding:12px;max-width:1500px;margin:auto;min-height:70vh}
+.section-title{font-size:19px;margin:12px 0 18px}
+.video-grid{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+ gap:20px
+}
+.video-card{cursor:pointer;min-width:0}
+.thumbnail{
+ display:block;width:100%;aspect-ratio:16/9;object-fit:cover;
+ border-radius:10px;background:#252525
+}
+.video-info{padding:9px 2px}
+.video-title{
+ font-size:15px;font-weight:bold;line-height:1.4;
+ display:-webkit-box;-webkit-line-clamp:2;
+ -webkit-box-orient:vertical;overflow:hidden
+}
+.video-meta{font-size:12px;color:#aaa;margin-top:6px}
+.message{padding:30px;text-align:center;color:#aaa;grid-column:1/-1}
+#watchPage{display:none}
 
-  <style>
+/* LOAD MORE */
+.load-more-wrap{text-align:center;padding:25px 0}
+.load-more{
+ background:#242b35;color:white;border:1px solid #394354;
+ padding:12px 28px;border-radius:25px;font-weight:bold
+}
+.loading-small{color:#aaa;font-size:13px;margin-top:10px}
 
-    /* GLOBAL RESET */
+/* WATCH */
+.watch-layout{
+ display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px
+}
+.player{
+ position:relative;width:100%;aspect-ratio:16/9;
+ background:#000;border-radius:10px;overflow:hidden;
+ touch-action:manipulation
+}
+.player video{
+ width:100%;height:100%;object-fit:contain;
+ background:#000;display:block
+}
+.player:fullscreen,.player:-webkit-full-screen{
+ width:100vw;height:100vh;max-width:none;max-height:none;
+ aspect-ratio:auto;border-radius:0;background:#000
+}
+.player:fullscreen video,.player:-webkit-full-screen video{
+ width:100%;height:100%;object-fit:contain
+}
+.player-controls{
+ position:absolute;bottom:0;left:0;right:0;padding:35px 12px 10px;
+ background:linear-gradient(transparent,rgba(0,0,0,.9));
+ z-index:5;transition:opacity .25s
+}
+.player.hide-controls .player-controls{opacity:0;pointer-events:none}
+.progress-area{width:100%;padding:8px 0;cursor:pointer}
+.progress{
+ width:100%;height:5px;background:#777;border-radius:5px;
+ appearance:none;outline:none;cursor:pointer
+}
+.progress::-webkit-slider-thumb{
+ appearance:none;width:13px;height:13px;border-radius:50%;
+ background:#00bfff
+}
+.control-row{display:flex;align-items:center;gap:13px}
+.control-row button{
+ border:0;background:transparent;color:white;font-size:19px;padding:3px
+}
+.time{font-size:12px;color:white;white-space:nowrap}
+.speed{
+ background:#222;color:white;border:1px solid #555;
+ border-radius:5px;padding:5px;font-size:12px
+}
+.spacer{flex:1}
+.center-play{
+ position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ width:58px;height:58px;border-radius:50%;border:0;
+ background:#0009;color:white;font-size:25px;z-index:4
+}
+.seek-feedback{
+ position:absolute;top:50%;transform:translateY(-50%);
+ background:#0009;padding:12px;border-radius:8px;
+ display:none;z-index:6;font-size:14px
+}
+#seekLeft{left:12%}
+#seekRight{right:12%}
+.ad-label{
+ position:absolute;top:12px;left:12px;background:#e6a700;color:#111;
+ padding:6px 10px;font-size:12px;border-radius:4px;z-index:8
+}
+.ad-actions{
+ position:absolute;right:12px;bottom:70px;z-index:9;
+ display:flex;gap:8px;align-items:center
+}
+.ad-actions button,.ad-actions a{
+ background:#fff;color:#111;border:0;padding:9px 12px;
+ border-radius:5px;text-decoration:none;font-size:13px
+}
+.ad-message{
+ position:absolute;top:12px;right:12px;background:#000b;
+ padding:7px 10px;border-radius:5px;font-size:12px;z-index:9
+}
+.watch-title{font-size:20px;margin:14px 0}
+.watch-meta{color:#aaa;font-size:13px;margin-bottom:14px}
+.description{
+ background:#202020;padding:14px;border-radius:10px;
+ font-size:14px;line-height:1.6;white-space:pre-wrap
+}
+.related-title{font-size:18px;margin-bottom:14px}
+.related-list{display:flex;flex-direction:column;gap:14px}
+.related-card{display:flex;gap:10px;cursor:pointer;min-width:0}
+.related-card img{
+ width:150px;aspect-ratio:16/9;object-fit:cover;
+ border-radius:7px;background:#252525
+}
+.related-info{min-width:0}
+.related-info strong{
+ font-size:13px;line-height:1.4;display:-webkit-box;
+ -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+}
+.related-info small{display:block;color:#aaa;font-size:11px;margin-top:6px}
+.back-btn{
+ background:#292929;color:white;border:0;padding:9px 15px;
+ border-radius:20px;margin-bottom:14px
+}
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+/* FOOTER */
+.main-footer{
+ background:#101010;border-top:1px solid #292929;
+ margin-top:45px;padding:38px 20px 18px
+}
+.footer-container{max-width:1250px;margin:auto}
+.footer-top{
+ display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:35px
+}
+.footer-brand-logo{
+ display:flex;align-items:center;gap:10px;
+ font-size:21px;font-weight:800;color:white
+}
+.footer-brand-icon{width:38px;height:38px}
+.footer-brand p{
+ color:#888;font-size:13px;line-height:1.8;
+ max-width:280px;margin-top:15px
+}
+.footer-column{display:flex;flex-direction:column;gap:13px}
+.footer-column h3{color:#fff;font-size:14px;margin-bottom:5px}
+.footer-column a{
+ text-decoration:none;color:#999;font-size:13px;transition:.2s
+}
+.footer-column a:hover{color:#00bfff;transform:translateX(3px)}
+.footer-social{display:flex;gap:10px;margin-top:20px}
+.social-icon{
+ width:35px;height:35px;border:1px solid #383838;
+ border-radius:50%;display:grid;place-items:center;
+ color:#aaa;text-decoration:none;font-size:13px;font-weight:bold
+}
+.social-icon:hover{background:#00bfff;border-color:#00bfff;color:#000}
+.footer-divider{border:0;border-top:1px solid #292929;margin:30px 0 17px}
+.footer-bottom{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:15px;flex-wrap:wrap;color:#777;font-size:12px
+}
+.footer-bottom-links{display:flex;gap:18px;flex-wrap:wrap}
+.footer-bottom-links a{color:#888;text-decoration:none}
+.footer-bottom-links a:hover{color:#00bfff}
+.footer-credit{color:#aaa}
 
-    html {
-      scroll-behavior: smooth;
-      width: 100%;
-      overflow-x: hidden;
-    }
-
-    body {
-      width: 100%;
-      min-height: 100vh;
-      overflow-x: hidden;
-      font-family: Arial, sans-serif;
-      background: #0f0f0f;
-      color: white;
-    }
-
-    /* NAVBAR */
-
-    #navbar {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      width: 100%;
-      background: #181818;
-    }
-
-    #navbar * {
-      box-sizing: border-box;
-    }
-
-    /* MAIN CONTENT */
-
-    #app-content {
-      width: 100%;
-      min-width: 0;
-      min-height: 80vh;
-      max-width: 1600px;
-      margin: 0 auto;
-      overflow-x: hidden;
-    }
-
-    /* MEDIA */
-
-    img,
-    video {
-      display: block;
-      max-width: 100%;
-    }
-
-    /* LINKS */
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    /* INPUTS */
-
-    button,
-    input,
-    textarea,
-    select {
-      font-family: inherit;
-      max-width: 100%;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    /* RESPONSIVE TEXT */
-
-    h1,
-    h2,
-    h3,
-    h4,
-    p {
-      overflow-wrap: break-word;
-    }
-
-    /* SELECTION */
-
-    ::selection {
-      background: #ff3030;
-      color: white;
-    }
-
-    /* MOBILE */
-
-    @media (max-width: 600px) {
-
-      #app-content {
-        width: 100%;
-        padding-left: 0;
-        padding-right: 0;
-      }
-
-      body {
-        font-size: 14px;
-      }
-
-    }
-
-  </style>
-
+/* MOBILE */
+@media(max-width:850px){
+ .watch-layout{grid-template-columns:1fr}
+ .related-list{display:grid;grid-template-columns:1fr 1fr}
+ .related-card{display:block}
+ .related-card img{width:100%}
+ .footer-top{grid-template-columns:1fr 1fr}
+ .footer-brand{grid-column:1/-1}
+}
+@media(max-width:600px){
+ .topbar{height:60px;padding:0 12px;gap:10px}
+ .brand-name{font-size:19px}
+ .brand-icon{width:33px;height:33px}
+ .mobile-search{display:grid;place-items:center}
+ .search-box{
+  display:none;position:absolute;left:10px;right:10px;
+  top:60px;width:auto;background:#1b1b1b;box-shadow:0 5px 15px #0008
+ }
+ .search-box.open{display:flex}
+ main{padding:10px}
+ .video-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .video-title{font-size:13px}
+ .watch-title{font-size:17px}
+ .related-list{display:flex}
+ .related-card{display:flex}
+ .related-card img{width:125px}
+ .control-row{gap:8px}
+ .time{font-size:10px}
+ .speed{padding:4px}
+ .main-footer{padding:30px 17px 17px}
+ .footer-top{gap:27px 18px}
+ .footer-brand-logo{font-size:19px}
+ .footer-column h3{font-size:13px}
+ .footer-column a{font-size:12px}
+ .footer-bottom{flex-direction:column;text-align:center;gap:12px}
+ .footer-bottom-links{justify-content:center;gap:13px}
+}
+</style>
 </head>
 
 <body>
 
-  <!-- PUBLIC NAVBAR -->
+<header class="topbar">
+ <div class="brand" onclick="goHome()">
+  <div class="brand-icon">L</div>
+  <div class="brand-name">Lambix<span>Video</span></div>
+ </div>
 
-  <header id="navbar"></header>
+ <div class="search-box" id="searchBox">
+  <input id="searchInput" type="search" placeholder="Search videos..." autocomplete="off">
+  <button class="clear-search" id="clearSearch" aria-label="Clear search">×</button>
+  <button class="search-btn" id="searchBtn" aria-label="Search">
+   <svg viewBox="0 0 24 24">
+    <circle cx="10.8" cy="10.8" r="6.8"></circle>
+    <path d="m16 16 5 5"></path>
+   </svg>
+  </button>
+ </div>
 
-  <!-- PUBLIC CONTENT -->
+ <button class="mobile-search" id="mobileSearch" aria-label="Open search">
+  <svg viewBox="0 0 24 24">
+   <circle cx="10.8" cy="10.8" r="6.8"></circle>
+   <path d="m16 16 5 5"></path>
+  </svg>
+ </button>
+</header>
 
-  <main id="app-content">
+<nav>
+ <button class="active" id="homeTab" onclick="goHome()">Home</button>
+ <button id="latestTab" onclick="showLatest()">Latest</button>
+</nav>
 
-    <div style="
-      padding:30px;
-      text-align:center;
-      color:white;
-    ">
-      Loading Lambix Video...
+<main>
+ <section id="homePage">
+  <h2 class="section-title" id="homeHeading">Recommended Videos</h2>
+  <div id="videoGrid" class="video-grid">
+   <div class="message">Loading videos...</div>
+  </div>
+
+  <div class="load-more-wrap" id="loadMoreWrap" style="display:none">
+   <button class="load-more" id="loadMoreBtn">Load More Videos</button>
+   <div class="loading-small" id="loadingSmall"></div>
+  </div>
+ </section>
+
+ <section id="watchPage">
+  <button class="back-btn" onclick="goHome()">← Back</button>
+
+  <div class="watch-layout">
+   <div>
+    <div class="player" id="playerBox">
+     <video id="mainVideo" playsinline preload="none"></video>
+     <button class="center-play" id="centerPlay">▶</button>
+     <div class="seek-feedback" id="seekLeft">↶ 10s</div>
+     <div class="seek-feedback" id="seekRight">10s ↷</div>
+
+     <div class="player-controls">
+      <div class="progress-area">
+       <input type="range" class="progress" id="progress" min="0" max="100" value="0">
+      </div>
+      <div class="control-row">
+       <button id="playBtn">▶</button>
+       <button id="muteBtn">🔊</button>
+       <span class="time" id="timeDisplay">0:00 / 0:00</span>
+       <div class="spacer"></div>
+       <select class="speed" id="speedSelect">
+        <option value="0.5">0.5x</option>
+        <option value="0.75">0.75x</option>
+        <option value="1" selected>1x</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="2">2x</option>
+       </select>
+       <button id="fullscreenBtn">⛶</button>
+      </div>
+     </div>
+
+     <div id="adLabel" class="ad-label" style="display:none">Advertisement</div>
+     <div id="adMessage" class="ad-message" style="display:none"></div>
+     <div id="adActions" class="ad-actions" style="display:none">
+      <a id="adVisit" href="#" target="_blank" rel="noopener noreferrer" style="display:none">Visit</a>
+      <button id="skipAd" style="display:none">Skip Ad</button>
+     </div>
     </div>
 
-  </main>
+    <h2 class="watch-title" id="watchTitle"></h2>
+    <div class="watch-meta" id="watchMeta"></div>
+    <div class="description" id="watchDescription"></div>
+   </div>
 
-  <!-- JAVASCRIPT APP -->
+   <aside>
+    <h3 class="related-title">Related Videos</h3>
+    <div id="relatedList" class="related-list"></div>
+   </aside>
+  </div>
+ </section>
+</main>
 
-  <script type="module" src="./app.js"></script>
+<footer class="main-footer" id="about">
+ <div class="footer-container">
+  <div class="footer-top">
+
+   <div class="footer-brand">
+    <div class="footer-brand-logo">
+     <div class="footer-brand-icon">L</div>
+     <div>Lambix<span>Video</span></div>
+    </div>
+    <p>
+     Welcome to Lambix Video. Discover amazing videos,
+     explore entertainment and enjoy watching your
+     favourite content anytime, anywhere.
+    </p>
+    <div class="footer-social">
+     <a class="social-icon" href="#" aria-label="Facebook">f</a>
+     <a class="social-icon" href="#" aria-label="Instagram">ig</a>
+     <a class="social-icon" href="#" aria-label="YouTube">▶</a>
+     <a class="social-icon" href="#" aria-label="Telegram">➤</a>
+    </div>
+   </div>
+
+   <div class="footer-column">
+    <h3>Explore</h3>
+    <a href="#" onclick="goHome();return false;">Home</a>
+    <a href="#" onclick="showLatest();return false;">Latest Videos</a>
+    <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to Top</a>
+   </div>
+
+   <div class="footer-column">
+    <h3>Company</h3>
+    <a href="#about">About Us</a>
+    <a href="mailto:contact@lambixvideo.com">Contact Us</a>
+    <a href="#about">Our Platform</a>
+   </div>
+
+   <div class="footer-column">
+    <h3>Support</h3>
+    <a href="mailto:contact@lambixvideo.com">Help Center</a>
+    <a href="#about">Privacy Policy</a>
+    <a href="#about">Terms & Conditions</a>
+   </div>
+
+  </div>
+
+  <hr class="footer-divider">
+
+  <div class="footer-bottom">
+   <div>© 2026 Lambix Video. All rights reserved.</div>
+   <div class="footer-bottom-links">
+    <a href="#about">About</a>
+    <a href="mailto:contact@lambixvideo.com">Contact</a>
+    <a href="#about">Privacy</a>
+    <a href="#about">Terms</a>
+   </div>
+   <div class="footer-credit">Made with ❤️ for video lovers</div>
+  </div>
+ </div>
+</footer>
+
+<script type="module">
+import {createClient} from
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SUPABASE_URL="https://uvqajqgmtvavbvvjghyj.supabase.co";
+const SUPABASE_KEY="sb_publishable_H30FGneUeqhcA9Jq4QK8Dg_QS57G1EY";
+
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+
+const PAGE_SIZE=10;
+const RELATED_LIMIT=6;
+
+let videos=[];
+let ads=[];
+let currentVideo=null;
+let adTimer=null;
+let controlTimer=null;
+let playerSession=0;
+let currentPage=0;
+let hasMore=true;
+let loading=false;
+let currentFilter="home";
+let searchQuery="";
+let lastTap=0;
+let isAdPlaying=false;
+let searchTimer=null;
+let fetchRequest=0;
+let currentAdSkipAllowed=false;
+
+const player=$("mainVideo");
+const playerBox=$("playerBox");
+
+/* SEARCH UI */
+$("mobileSearch").onclick=()=>{
+ const box=$("searchBox");
+ box.classList.toggle("open");
+ if(box.classList.contains("open"))$("searchInput").focus();
+};
+
+$("searchBtn").onclick=()=>searchVideos();
+
+$("clearSearch").onclick=()=>{
+ $("searchInput").value="";
+ $("clearSearch").style.display="none";
+ searchVideos();
+ $("searchInput").focus();
+};
+
+$("searchInput").addEventListener("input",()=>{
+ $("clearSearch").style.display=$("searchInput").value?"grid":"none";
+ searchVideos();
+});
+
+$("searchInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")searchVideos();
+});
+
+/* HELPERS */
+function escapeHTML(value=""){
+ return String(value).replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[char]));
+}
+
+function formatViews(value){
+ const n=Number(value||0);
+ if(n>=1000000)return(n/1000000).toFixed(1)+"M views";
+ if(n>=1000)return(n/1000).toFixed(1)+"K views";
+ return n+" views";
+}
+
+function formatTime(seconds){
+ if(!Number.isFinite(seconds))return"0:00";
+ const m=Math.floor(seconds/60);
+ const s=Math.floor(seconds%60);
+ return m+":"+String(s).padStart(2,"0");
+}
+
+function stopTimers(){
+ clearInterval(adTimer);
+ clearTimeout(controlTimer);
+ adTimer=null;
+ controlTimer=null;
+}
+
+function resetAdUI(){
+ $("adLabel").style.display="none";
+ $("adMessage").style.display="none";
+ $("adActions").style.display="none";
+ $("skipAd").style.display="none";
+ $("adVisit").style.display="none";
+}
+
+function setActiveTab(tab){
+ $("homeTab").classList.toggle("active",tab==="home");
+ $("latestTab").classList.toggle("active",tab==="latest");
+}
+
+/* VIDEO CARD */
+function videoCard(video){
+ const id=escapeHTML(video.id);
+ const title=escapeHTML(video.title||"Untitled");
+ const thumb=escapeHTML(video.thumbnail_url||"");
+
+ return `
+ <div class="video-card" data-video-id="${id}">
+  <img class="thumbnail"
+   src="${thumb}"
+   alt="${title}"
+   loading="lazy"
+   decoding="async"
+   width="320" height="180">
+  <div class="video-info">
+   <div class="video-title">${title}</div>
+   <div class="video-meta">${formatViews(video.views)}</div>
+  </div>
+ </div>`;
+}
+
+function renderVideos(list,append=false){
+ const grid=$("videoGrid");
+ if(!append)grid.innerHTML="";
+
+ if(!list.length&&!append){
+  grid.innerHTML='<div class="message">No videos found.</div>';
+  return;
+ }
+
+ grid.insertAdjacentHTML("beforeend",list.map(videoCard).join(""));
+}
+
+/* CLICK HANDLER */
+$("videoGrid").addEventListener("click",e=>{
+ const card=e.target.closest("[data-video-id]");
+ if(card)watchVideo(card.dataset.videoId);
+});
+
+/* FETCH VIDEOS */
+async function fetchVideos(reset=false){
+ if(loading&&!reset)return;
+ if(!hasMore&&!reset)return;
+
+ const request=++fetchRequest;
+ loading=true;
+
+ const btn=$("loadMoreBtn");
+ btn.disabled=true;
+ btn.textContent="Loading...";
+
+ if(reset){
+  currentPage=0;
+  hasMore=true;
+  videos=[];
+  $("loadMoreWrap").style.display="none";
+  $("videoGrid").innerHTML='<div class="message">Loading videos...</div>';
+ }
+
+ try{
+  let query=supabase
+   .from("videos")
+   .select("id,title,description,video_url,thumbnail_url,views,status,created_at")
+   .eq("status","published")
+   .order("created_at",{ascending:false});
+
+  if(currentFilter==="search"&&searchQuery){
+   const safe=searchQuery.replace(/[,%()]/g," ").trim();
+   if(safe){
+    query=query.or(`title.ilike.%${safe}%,description.ilike.%${safe}%`);
+   }
+  }
+
+  const start=currentPage*PAGE_SIZE;
+  const end=start+PAGE_SIZE-1;
+
+  const {data,error}=await query.range(start,end);
+  if(request!==fetchRequest)return;
+  if(error)throw error;
+
+  const result=data||[];
+
+  if(reset){
+   videos=result;
+   renderVideos(result);
+  }else{
+   videos.push(...result);
+   renderVideos(result,true);
+  }
+
+  currentPage++;
+  hasMore=result.length===PAGE_SIZE;
+
+  $("loadMoreWrap").style.display=hasMore?"block":"none";
+  $("loadingSmall").textContent=hasMore?"":"All videos loaded";
+
+ }catch(error){
+  if(request!==fetchRequest)return;
+  console.error("Video fetch error:",error);
+
+  if(!videos.length){
+   $("videoGrid").innerHTML=
+    `<div class="message">Loading error: ${escapeHTML(error.message)}</div>`;
+  }else{
+   $("loadingSmall").textContent="Could not load more videos.";
+  }
+ }finally{
+  if(request===fetchRequest){
+   loading=false;
+   btn.disabled=false;
+   btn.textContent="Load More Videos";
+  }
+ }
+}
+
+/* ADS */
+async function loadAds(){
+ try{
+  const {data,error}=await supabase
+   .from("video_ads")
+   .select("id,title,video_url,click_url,status,skip_after")
+   .eq("status","active");
+
+  if(error)throw error;
+  ads=data||[];
+ }catch(error){
+  console.error("Ad loading error:",error);
+  ads=[];
+ }
+}
+
+/* SEARCH */
+window.searchVideos=function(){
+ clearTimeout(searchTimer);
+
+ searchTimer=setTimeout(async()=>{
+  const q=$("searchInput").value.trim();
+  searchQuery=q;
+  currentFilter=q?"search":"home";
+
+  $("watchPage").style.display="none";
+  $("homePage").style.display="block";
+  $("homeHeading").textContent=q?"Search Results":"Recommended Videos";
+  setActiveTab("home");
+
+  await fetchVideos(true);
+ },250);
+};
+
+/* STOP PLAYER */
+function stopPlayer(){
+ stopTimers();
+ playerSession++;
+ isAdPlaying=false;
+ currentAdSkipAllowed=false;
+ player.pause();
+ player.onended=null;
+ player.onerror=null;
+ player.removeAttribute("src");
+ player.removeAttribute("poster");
+ player.load();
+ resetAdUI();
+ return playerSession;
+}
+
+/* HOME */
+window.goHome=function(){
+ stopPlayer();
+
+ $("watchPage").style.display="none";
+ $("homePage").style.display="block";
+ $("searchInput").value="";
+ $("clearSearch").style.display="none";
+ $("searchBox").classList.remove("open");
+
+ searchQuery="";
+ currentFilter="home";
+ $("homeHeading").textContent="Recommended Videos";
+ setActiveTab("home");
+
+ fetchVideos(true);
+ window.scrollTo({top:0,behavior:"smooth"});
+};
+
+/* LATEST */
+window.showLatest=function(){
+ stopPlayer();
+
+ $("watchPage").style.display="none";
+ $("homePage").style.display="block";
+
+ $("searchInput").value="";
+ $("clearSearch").style.display="none";
+ searchQuery="";
+ currentFilter="latest";
+
+ $("homeHeading").textContent="Latest Videos";
+ setActiveTab("latest");
+
+ fetchVideos(true);
+ window.scrollTo({top:0,behavior:"smooth"});
+};
+
+/* LOAD MORE */
+$("loadMoreBtn").onclick=()=>fetchVideos(false);
+
+/* RELATED VIDEOS */
+function renderRelated(video){
+ const related=videos
+  .filter(v=>v.id!==video.id)
+  .slice(0,RELATED_LIMIT);
+
+ $("relatedList").innerHTML=related.length
+ ?related.map(v=>`
+  <div class="related-card" data-related-id="${escapeHTML(v.id)}">
+   <img src="${escapeHTML(v.thumbnail_url||"")}"
+    alt="${escapeHTML(v.title||"")}"
+    loading="lazy" decoding="async" width="150" height="84">
+   <div class="related-info">
+    <strong>${escapeHTML(v.title||"Untitled")}</strong>
+    <small>${formatViews(v.views)}</small>
+   </div>
+  </div>`).join("")
+ :'<div class="message">No related videos.</div>';
+}
+
+$("relatedList").addEventListener("click",e=>{
+ const card=e.target.closest("[data-related-id]");
+ if(card)watchVideo(card.dataset.relatedId);
+});
+
+/* VIDEO VIEWS */
+function incrementViews(video,session){
+ supabase.rpc("increment_video_views",{video_id:video.id})
+ .then(({data,error})=>{
+  if(error){
+   console.error("View count error:",error);
+   return;
+  }
+
+  if(data!==null&&data!==undefined){
+   video.views=Number(data);
+
+   const card=document.querySelector(
+    `[data-video-id="${CSS.escape(String(video.id))}"] .video-meta`
+   );
+   if(card)card.textContent=formatViews(video.views);
+
+   if(session===playerSession&&currentVideo?.id===video.id){
+    $("watchMeta").textContent=formatViews(video.views);
+   }
+  }
+ })
+ .catch(error=>console.error("View RPC error:",error));
+}
+
+/* WATCH VIDEO */
+window.watchVideo=async function(videoId){
+ const video=videos.find(v=>String(v.id)===String(videoId));
+ if(!video)return;
+
+ const session=stopPlayer();
+ currentVideo=video;
+
+ player.poster=video.thumbnail_url||"";
+ player.preload="none";
+
+ $("homePage").style.display="none";
+ $("watchPage").style.display="block";
+
+ $("watchTitle").textContent=video.title||"";
+ $("watchMeta").textContent=formatViews(video.views);
+ $("watchDescription").textContent=video.description||"No description available.";
+
+ resetAdUI();
+ renderRelated(video);
+ initPlayerControls();
+
+ window.scrollTo({top:0,behavior:"smooth"});
+
+ /* Count one view per video opening */
+ incrementViews(video,session);
+
+ await startAdOrVideo(session);
+};
+
+/* AD SYSTEM */
+async function startAdOrVideo(session){
+ if(session!==playerSession)return;
+
+ const ad=ads.length?ads[Math.floor(Math.random()*ads.length)]:null;
+
+ if(!ad||!ad.video_url){
+  playMainVideo(session);
+  return;
+ }
+
+ stopTimers();
+ player.pause();
+ isAdPlaying=true;
+ currentAdSkipAllowed=false;
+
+ player.src=ad.video_url;
+ player.preload="auto";
+ player.load();
+
+ $("adLabel").style.display="block";
+ $("adActions").style.display="flex";
+ $("adMessage").style.display="block";
+ $("adMessage").textContent="Advertisement";
+
+ const skipAfter=Math.max(0,Number(ad.skip_after??5));
+ let remaining=skipAfter;
+
+ $("skipAd").style.display=skipAfter===0?"block":"none";
+ $("skipAd").textContent="Skip Ad";
+ currentAdSkipAllowed=skipAfter===0;
+
+ if(ad.click_url){
+  try{
+   const url=new URL(ad.click_url);
+   if(url.protocol==="https:"||url.protocol==="http:"){
+    $("adVisit").href=url.href;
+    $("adVisit").style.display="inline-block";
+   }
+  }catch(error){
+   console.warn("Invalid ad click URL");
+  }
+ }
+
+ $("skipAd").onclick=()=>{
+  if(session===playerSession&&currentAdSkipAllowed){
+   playMainVideo(session);
+  }
+ };
+
+ try{
+  await player.play();
+ }catch(error){
+  if(session!==playerSession)return;
+  $("adMessage").textContent="Press play to start advertisement";
+  console.log("Ad autoplay blocked:",error);
+ }
+
+ if(skipAfter>0){
+  adTimer=setInterval(()=>{
+   if(session!==playerSession||!isAdPlaying){
+    clearInterval(adTimer);
+    return;
+   }
+
+   remaining--;
+
+   if(remaining<=0){
+    clearInterval(adTimer);
+    currentAdSkipAllowed=true;
+    $("skipAd").style.display="block";
+    $("skipAd").textContent="Skip Ad";
+   }else{
+    $("skipAd").textContent="Skip in "+remaining+"s";
+   }
+  },1000);
+ }
+}
+
+function playMainVideo(session){
+ if(session!==playerSession||!currentVideo)return;
+
+ stopTimers();
+ isAdPlaying=false;
+ currentAdSkipAllowed=false;
+ resetAdUI();
+
+ player.pause();
+ player.src=currentVideo.video_url;
+ player.poster=currentVideo.thumbnail_url||"";
+ player.preload="auto";
+ player.load();
+
+ player.play().catch(error=>{
+  if(session===playerSession){
+   console.log("Video autoplay blocked:",error);
+   $("centerPlay").style.display="block";
+  }
+ });
+}
+
+/* PLAYER */
+function togglePlay(){
+ if(isAdPlaying&&!player.paused&&currentAdSkipAllowed){
+  playMainVideo(playerSession);
+  return;
+ }
+
+ if(player.paused){
+  player.play().catch(error=>console.log(error));
+ }else{
+  player.pause();
+ }
+}
+
+function updateControls(){
+ const duration=player.duration||0;
+ const current=player.currentTime||0;
+
+ $("progress").value=duration?(current/duration)*100:0;
+ $("timeDisplay").textContent=formatTime(current)+" / "+formatTime(duration);
+ $("playBtn").textContent=player.paused?"▶":"❚❚";
+ $("centerPlay").style.display=player.paused?"block":"none";
+ $("muteBtn").textContent=player.muted||player.volume===0?"🔇":"🔊";
+}
+
+function showControls(){
+ playerBox.classList.remove("hide-controls");
+ clearTimeout(controlTimer);
+
+ if(!player.paused){
+  controlTimer=setTimeout(()=>{
+   playerBox.classList.add("hide-controls");
+  },3500);
+ }
+}
+
+function initPlayerControls(){
+ $("playBtn").onclick=togglePlay;
+ $("centerPlay").onclick=togglePlay;
+
+ $("muteBtn").onclick=()=>{
+  player.muted=!player.muted;
+  updateControls();
+ };
+
+ $("speedSelect").onchange=()=>{
+  player.playbackRate=Number($("speedSelect").value);
+ };
+
+ $("progress").oninput=()=>{
+  if(player.duration&&!isAdPlaying){
+   player.currentTime=(Number($("progress").value)/100)*player.duration;
+  }
+ };
+
+ $("fullscreenBtn").onclick=toggleFullscreen;
+
+ player.onplay=()=>{
+  updateControls();
+  showControls();
+ };
+ player.onpause=()=>{
+  updateControls();
+  clearTimeout(controlTimer);
+ };
+ player.ontimeupdate=updateControls;
+ player.onloadedmetadata=updateControls;
+
+ player.onended=()=>{
+  if(isAdPlaying){
+   playMainVideo(playerSession);
+  }
+ };
+
+ player.onerror=()=>{
+  if(isAdPlaying){
+   playMainVideo(playerSession);
+  }else{
+   console.error("Video playback error",player.error);
+  }
+ };
+
+ player.onclick=e=>{
+  if(e.target.closest(".player-controls")||
+     e.target.closest(".ad-actions"))return;
+
+  const now=Date.now();
+  const rect=player.getBoundingClientRect();
+  const x=e.clientX-rect.left;
+  const doubleTap=now-lastTap<350;
+
+  if(doubleTap){
+   const left=x<rect.width/2;
+   const change=left?-10:10;
+
+   if(!isAdPlaying&&player.duration){
+    player.currentTime=Math.max(
+     0,Math.min(player.duration,player.currentTime+change)
+    );
+   }
+
+   const feedback=$(left?"seekLeft":"seekRight");
+   feedback.style.display="block";
+   setTimeout(()=>feedback.style.display="none",600);
+  }else{
+   togglePlay();
+  }
+
+  lastTap=now;
+  showControls();
+ };
+
+ playerBox.onmousemove=showControls;
+ playerBox.ontouchstart=showControls;
+
+ updateControls();
+}
+
+/* FULLSCREEN */
+async function toggleFullscreen(){
+ try{
+  if(document.fullscreenElement){
+   await document.exitFullscreen();
+   return;
+  }
+
+  if(playerBox.requestFullscreen){
+   await playerBox.requestFullscreen();
+  }else if(playerBox.webkitRequestFullscreen){
+   playerBox.webkitRequestFullscreen();
+  }
+
+  try{
+   if(screen.orientation?.lock){
+    await screen.orientation.lock("landscape");
+   }
+  }catch(error){
+   console.log("Orientation lock unavailable");
+  }
+ }catch(error){
+  console.log("Fullscreen error:",error);
+ }
+}
+
+async function restoreOrientation(){
+ try{
+  if(screen.orientation?.unlock)screen.orientation.unlock();
+ }catch(error){
+  console.log(error);
+ }
+}
+
+document.addEventListener("fullscreenchange",()=>{
+ if(!document.fullscreenElement)restoreOrientation();
+});
+
+document.addEventListener("webkitfullscreenchange",()=>{
+ if(!document.webkitFullscreenElement)restoreOrientation();
+});
+
+/* INITIAL LOAD */
+async function init(){
+ await Promise.all([
+  fetchVideos(true),
+  loadAds()
+ ]);
+}
+
+init();
+</script>
 
 </body>
-
 </html>
